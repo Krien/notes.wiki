@@ -72,7 +72,7 @@ To ensure that it works try a simple command, say `perf stat sleep 1`.
 This should return some statistics. If you also want probe, the command `perf probe` should not say that "probe is not defined".
 If it does not, you are ready to go!
  
-## Setting up FlameGraph for perf
+## Setting up `FlameGraph` for `perf`
 FlameGraph is an ideal tool to get insight into what perf is returning.
 It allows you to get a quick overview of all calls made during the time "perf" was running.
 Luckily, FlameGraphs is very easy to setup. It uses Perl, which should be installed by default on your Ubuntu machine.
