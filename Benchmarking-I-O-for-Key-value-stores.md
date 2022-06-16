@@ -7,6 +7,7 @@ If you do not have access to a live image or are running it without a VM, your d
 
 ## Essential tools necessary for proper benchmarking of I/O when the kernel is involved
 * perf (https://perf.wiki.kernel.org/index.php/Main_Page)
+* flamegraphs, humans are visual creatures (https://github.com/brendangregg/FlameGraph)
 * iostat (https://linux.die.net/man/1/iostat)
 * ftrace (https://www.kernel.org/doc/html/latest/trace/ftrace.html)
 * blktrace (https://linux.die.net/man/8/blktrace)
@@ -71,3 +72,29 @@ To ensure that it works try a simple command, say `perf stat sleep 1`.
 This should return some statistics. If you also want probe, the command `perf probe` should not say that "probe is not defined".
 If it does not, you are ready to go!
  
+## Setting up FlameGraph for perf
+FlameGraph is an ideal tool to get insight into what perf is returning.
+It allows you to get a quick overview of all calls made during the time "perf" was running.
+Luckily, FlameGraphs is very easy to setup. It uses Perl, which should be installed by default on your Ubuntu machine.
+In this case do the following:
+```sh
+apt-get install git
+git clone https://github.com/brendangregg/FlameGraph.git
+```
+and we are done. Just remember where you cloned FlameGraph or make an `alias`.
+Now we can try to create a simple graph to see that it works. First create a report we can use:
+```sh
+sudo perf record sleep 10
+```
+Then create a script that can be used by the FlameGraph (in the same directory or point to the ".data" file with the -i arg).
+```sh
+sudo perf script > perf.script
+```
+Generate the svg:
+```sh
+./FlameGraph/stackcollapse-perf.pl perf.script | ./FlameGraph/flamegraph.pl > hello_world.svg
+```
+This should spit out a ".svg" file.
+
+But wait, I am in a remote terminal-only environment! How do I open a svg?
+Simple, "scp" it out of your VM or scp it out of your remote environment. If this is not allowed for some reason, you can always create a private Github repo or find an UTF-8 renderer or something.
