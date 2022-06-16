@@ -44,7 +44,8 @@ git checkout v<version> # Replace <version> with your uname -r version.
 or download the source code of a release (will use less disk space):
 ```ssh
 sudo apt install curl # You can also try wget if you hate curl
-curl -L -o linux-<version>.tar.xz #Replace <version> with uname -r version.
+curl -L -o linux-<version>.tar.xz \
+https://www.kernel.org/pub/linux/kernel/v5.x/linux-<version>.tar.xz #Replace BOTH instances of <version> with uname -r version.
 tar xvf linux-*.tar.xz
 ```
 Then move into the linux directory.
