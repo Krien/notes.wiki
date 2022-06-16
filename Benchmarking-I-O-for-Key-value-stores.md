@@ -68,6 +68,6 @@ Now we should be set. Compilation can be done as follows. WARNING, this will ove
 sudo make -C tools/ perf_install prefix=/usr/
 ```
 To ensure that it works try a simple command, say `perf stat sleep 1`.
-This should return some statistics. If you also want probe, the following should not say that "probe is not defined", perf probe.
+This should return some statistics. If you also want probe, the command `perf probe` should not say that "probe is not defined".
 If it does not, you are ready to go!
  
