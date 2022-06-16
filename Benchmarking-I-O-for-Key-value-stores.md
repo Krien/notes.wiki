@@ -53,7 +53,7 @@ Now be VERY careful. Everything you install can brick your system if the version
 For example, in general do not install a fcsk tool or something.
 Now we need to install some dependencies needed for building the tool:
 ```sh
-sudo apt install git fakeroot build-essential xz-utils libssl-dev flex bison`
+sudo apt install git fakeroot build-essential xz-utils libssl-dev flex bison
 ```
 It might be that more that more libraries are needed dependent on your system in that case, you should see errors during compilation.
 Just install them when you see it.
@@ -61,11 +61,11 @@ However, do note that you might not get the full functionality of perf that you 
 `perf probe` or will be unable to demangle C++ code...
 Therefore I recommend to also install the following:
 ```sh
-sudo apt install libelf-dev elfutils libiberty-dev binutils-dev`
+sudo apt install libelf-dev elfutils libiberty-dev binutils-dev
 ```
 Now we should be set. Compilation can be done as follows. WARNING, this will overwrite at least your current perf installation:
 ```sh
-sudo make -C tools/ perf_install prefix=/usr/`
+sudo make -C tools/ perf_install prefix=/usr/
 ```
 To ensure that it works try a simple command, say `perf stat sleep 1`.
 This should return some statistics. If you also want probe, the following should not say that "probe is not defined", perf probe.
