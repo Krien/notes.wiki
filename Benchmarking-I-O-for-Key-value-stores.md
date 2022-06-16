@@ -13,7 +13,7 @@ If you do not have access to a live image or are running it without a VM, your d
 * bcc (https://github.com/iovisor/bcc)
 * nvme-cli, smart-montools, blkzone or another tool to get raw statistics from NVMe devices
 
-## Setting up `perf` on GNU/Linux
+## Setting up `perf` on Ubuntu
 Setting up `perf` on a stable version of Ubuntu should be easy.
 Generally it is maintained in the "./tools" part of the Linux kernel.
 Therefore it is probably available in your package manager. Firs try to install with:
@@ -23,6 +23,7 @@ In case you are running a different Kernel version than the default, perhaps eve
 This is beneficial when you need the newest of the newest, say some new storage tech :eyes:.
 To do this, first try to get the current kernel release:
 `uname -r`
+
 This might return something like "5.17-generic".
 We are in this case only interested in the version number itself, so only the "5.17" part.
 Then try the following installation command:
@@ -36,25 +37,30 @@ sudo apt install git
 git clone https://github.com/torvalds/linux.git
 git checkout v<version> # Replace <version> with your uname -r version.
 `
+
 or download the source code of a release (will use less disk space):
 `
 sudo apt install curl # You can also try wget if you hate curl
 curl -L -o linux-<version>.tar.xz #Replace <version> with uname -r version.
 tar xvf linux-*.tar.xz
 `
+
 Then move into the linux directory.
 Now be VERY careful. Everything you install can brick your system if the versions do not match (and you install the wrong tool).
 For example, in general do not install a fcsk tool or something.
 Now we need to install some dependencies needed for building the tool:
 `sudo apt install git fakeroot build-essential xz-utils libssl-dev flex bison`
+
 It might be that more that more libraries are needed dependent on your system in that case, you should see errors during compilation.
 Just install them when you see it.
 However, do note that you might not get the full functionality of perf that you might expect. For example you might miss the function:
 `perf probe` or will be unable to demangle C++ code...
 Therefore I recommend to also install the following:
 `sudo apt install libelf-dev elfutils libiberty-dev binutils-dev`
+
 Now we should be set. Compilation can be done as follows. WARNING, this will overwrite at least your current perf installation:
 `sudo make -C tools/ perf_install prefix=/usr/`
+
 To ensure that it works try a simple command, say `perf stat sleep 1`.
 This should return some statistics. If you also want probe, the following should not say that "probe is not defined", perf probe.
 If it does not, you are ready to go!
