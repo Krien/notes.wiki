@@ -78,7 +78,6 @@ It allows you to get a quick overview of all calls made during the time "perf" w
 Luckily, FlameGraphs is very easy to setup. It uses Perl, which should be installed by default on your Ubuntu machine.
 In this case do the following:
 ```sh
-apt-get install git
 git clone https://github.com/brendangregg/FlameGraph.git
 ```
 and we are done. Just remember where you cloned FlameGraph or make an `alias`.
