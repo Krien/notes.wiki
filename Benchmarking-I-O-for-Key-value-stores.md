@@ -18,7 +18,7 @@ Setting up `perf` on a stable version of Ubuntu should be easy.
 Generally it is maintained in the "./tools" part of the Linux kernel.
 Therefore it is probably available in your package manager. Firs try to install with:
 ```sh
-sudo apt-get update && sudo apt install linux-tools-common`
+sudo apt-get update && sudo apt install linux-tools-common
 ```
 In case you are running a different Kernel version than the default, perhaps even not a stable version, things are different.
 This is beneficial when you need the newest of the newest, say some new storage tech :eyes:.
