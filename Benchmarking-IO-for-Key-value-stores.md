@@ -121,7 +121,7 @@ The NVMe standard specifies that NVMe SSDs should support a functionality known 
 
 The unit "data units" is slightly confusing, as it is a non-conventional unit (outside of the NVMe spec :smile: ). Looking at the most recent NVMe specifics (as of June 2022) it is units of 1000 LBA size blocks, when the LBA size is 512 bytes, excluding meta data updates. This value is always rounded up. Meaning that even if only 512 bytes are written, the system would still indicate 1 data unit written (1000*512). 
 In an older version of the NVMe spec, it is stated that LBa sizes different than 512 are converted for the smart-log to 512 units anyway, this is something to look out for... Preferably, this should be tested for each device used.
-But always, multiply with 512*1000 and assume an error of ~ 512*1000 - lbasize.
+But always, multiply with 512\*1000 and assume an error of ~ 512\*1000 - lbasize.
 
 An easy way to get the actions issued between an I/O heavy application is to log before the I/O heavy application starts and to measure afterwards. Do ensure that nothing else writes to the device in the meantime as smart-log does not differentiate between the applications, that is an OS thing. Information can be retrieved with for example:
 ```sh
