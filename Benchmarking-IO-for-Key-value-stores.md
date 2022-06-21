@@ -7,7 +7,7 @@ If you do not have access to a live image or are running it without a VM, your d
 
 ## Essential tools necessary for proper benchmarking of I/O when the kernel is involved
 * perf (https://perf.wiki.kernel.org/index.php/Main_Page)
-* flamegraphs, humans are visual creatures (https://github.com/brendangregg/FlameGraph)
+* flamegraphs (https://github.com/brendangregg/FlameGraph)
 * iostat (https://linux.die.net/man/1/iostat)
 * ftrace (https://www.kernel.org/doc/html/latest/trace/ftrace.html)
 * blktrace (https://linux.die.net/man/8/blktrace)
