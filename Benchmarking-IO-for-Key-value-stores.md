@@ -99,7 +99,19 @@ This should spit out a ".svg" file.
 But wait, I am in a remote terminal-only environment! How do I open a svg?
 Simple, "scp" it out of your VM or scp it out of your remote environment. If this is not allowed for some reason, you can always create a private Github repo or find an UTF-8 renderer or something.
 
-# Usecases
+# Benchmarking RocksDB
+RocksDB can be benchmarked with the help of db_bench. This is a tool made originally made by Google for LevelDB, but now altered for Meta's workload with RocksDB. As it closely matches the needs of Meta, it is a handy tool to use when you want to test a key-value store that is not production-ready yet or will not start with a large workload out of the box. For example if you intend to use RocksDB, there are quite a few different options to pick from, to see what works best db_bench can help significantly. 
+
+## Setup db_bench 
+db_bench should come along with the rest of the RocksDB repository. By using CMake it should be possible to only issue one build command and all of db_bench dependencies will be built as well. Do ensure that is run in release mode. An example command would be:
+```sh
+mkdir build
+cd build
+cmake -DCMAKE_BUILD_TYPE=Release ..
+make -j db_bench
+```
+
+# Examples
 ## First use-case for `Perf` and `FlameGraph`: RocksDB is slowing down after writing 500GB of key-value pairs.
 Recently I wanted to test the performance of the filesystem F2FS for key-value stores for large I/O on ZNS SSDs (https://zonedstorage.io/docs/introduction/zns for more on ZNS). In particular I wanted to use Metas key-value store, RocksDB (https://github.com/facebook/rocksdb), with its custom benchmarking tool, "db_bench". 
 
