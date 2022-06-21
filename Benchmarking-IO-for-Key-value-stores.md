@@ -99,6 +99,19 @@ This should spit out a ".svg" file.
 But wait, I am in a remote terminal-only environment! How do I open a svg?
 Simple, "scp" it out of your VM or scp it out of your remote environment. If this is not allowed for some reason, you can always create a private Github repo or find an UTF-8 renderer or something.
 
+## Setting up nvme-cli
+A good approach to get the most modern features is to build nvme-cli yourself.
+For this, you can do:
+```sh
+git clone https://github.com/linux-nvme/nvme-cli.git
+cd nvme-cli
+# Follow instructions at https://github.com/linux-nvme/nvme-cli
+```
+Then simply check if it works by listing all NVMe capable devices and see if they are all there
+```sh
+sudo nvme list
+```
+
 # Benchmarking RocksDB
 RocksDB can be benchmarked with the help of db_bench. This is a tool made originally made by Google for LevelDB, but now altered for Meta's workload with RocksDB. As it closely matches the needs of Meta, it is a handy tool to use when you want to test a key-value store that is not production-ready yet or will not start with a large workload out of the box. For example if you intend to use RocksDB, there are quite a few different options to pick from, to see what works best db_bench can help significantly. 
 
