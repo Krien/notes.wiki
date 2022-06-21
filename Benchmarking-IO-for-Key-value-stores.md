@@ -98,7 +98,7 @@ This should spit out a ".svg" file.
 But wait, I am in a remote terminal-only environment! How do I open a svg?
 Simple, "scp" it out of your VM or scp it out of your remote environment. If this is not allowed for some reason, you can always create a private Github repo or find an UTF-8 renderer or something.
 
-## First use-case for `Perf` and `FlameGraph`: RocksDB is slowing done for unspecified reasons.
+## First use-case for `Perf` and `FlameGraph`: RocksDB is slowing down after writing 500GB of key-value pairs.
 Recently I wanted to test the performance of the filesystem F2FS for key-value stores for large I/O on ZNS SSDs (https://zonedstorage.io/docs/introduction/zns for more on ZNS). In particular I wanted to use Metas key-value store, RocksDB (https://github.com/facebook/rocksdb), with its custom benchmarking tool, "db_bench". 
 
 This was a rather complicated setup as the storage stack was non-conventional. A situation I would like to explain shortly.
