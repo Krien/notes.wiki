@@ -112,6 +112,15 @@ Then simply check if it works by listing all NVMe capable devices and see if the
 sudo nvme list
 ```
 
+## Using nvme-cli to get NVMe iostats
+The NVMe standard specifies that NVMe SSDs should support a functionality known as `smart-log`. This contains some basic metrics that can be used to get information from the SSD. A few of those metrics are predefined and are therefore available on most NVMe SSDs, provided they are made in a reliable in trustworthy manner. This can be beneficial for benchmarking, a few helpful ones include:
+* host_write_commands: the total number of write commands issued on the host side
+* host_read_commands: the total number of read commands issued on the host side
+* data_units_written: total number of "data units" written to the device with Data Units Written. When the value remains 0h, Data Units Written is not reported.  
+* data_units_read: total number of "data units" read from the device with the SMART Data Units Read Command
+The unit "data units" is slightly confusing, as it is a non-conventional unit (outside of the NVMe spec :smile: ). Looking at the most recent NVMe specifics (as of June 2022) it is units of 1000 LBA size blocks, when the LBA size is 512 bytes, excluding meta data updates. This value is always rounded up. Meaning that even if only 512 bytes are written, the system would still indicate 1 data unit written (1000*512). 
+In an older version of the NVMe spec, it is stated that LBa sizes different than 512 are converted for the smart-log to 512 units anyway, this is something to look out for...
+
 # Benchmarking RocksDB
 RocksDB can be benchmarked with the help of db_bench. This is a tool made originally made by Google for LevelDB, but now altered for Meta's workload with RocksDB. As it closely matches the needs of Meta, it is a handy tool to use when you want to test a key-value store that is not production-ready yet or will not start with a large workload out of the box. For example if you intend to use RocksDB, there are quite a few different options to pick from, to see what works best db_bench can help significantly. 
 
