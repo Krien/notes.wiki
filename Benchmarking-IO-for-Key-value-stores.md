@@ -118,8 +118,15 @@ The NVMe standard specifies that NVMe SSDs should support a functionality known 
 * host_read_commands: the total number of read commands issued on the host side
 * data_units_written: total number of "data units" written to the device with Data Units Written. When the value remains 0h, Data Units Written is not reported.  
 * data_units_read: total number of "data units" read from the device with the SMART Data Units Read Command
+
 The unit "data units" is slightly confusing, as it is a non-conventional unit (outside of the NVMe spec :smile: ). Looking at the most recent NVMe specifics (as of June 2022) it is units of 1000 LBA size blocks, when the LBA size is 512 bytes, excluding meta data updates. This value is always rounded up. Meaning that even if only 512 bytes are written, the system would still indicate 1 data unit written (1000*512). 
-In an older version of the NVMe spec, it is stated that LBa sizes different than 512 are converted for the smart-log to 512 units anyway, this is something to look out for...
+In an older version of the NVMe spec, it is stated that LBa sizes different than 512 are converted for the smart-log to 512 units anyway, this is something to look out for... Preferably, this should be tested for each device used.
+
+An easy way to get the actions issued between an I/O heavy application is to log before the I/O heavy application starts and to measure afterwards. Do ensure that nothing else writes to the device in the meantime as smart-log does not differentiate between the applications, that is an OS thing. Information can be retrieved with for example:
+```sh
+sudo nvme smart-log -o json "/dev/<nvmedev>" # with <nvmedev> the device name
+```
+The simply process with a tool like `jq` or `awk` to get the appropriate field.
 
 # Benchmarking RocksDB
 RocksDB can be benchmarked with the help of db_bench. This is a tool made originally made by Google for LevelDB, but now altered for Meta's workload with RocksDB. As it closely matches the needs of Meta, it is a handy tool to use when you want to test a key-value store that is not production-ready yet or will not start with a large workload out of the box. For example if you intend to use RocksDB, there are quite a few different options to pick from, to see what works best db_bench can help significantly. 
