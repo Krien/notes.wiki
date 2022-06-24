@@ -217,8 +217,7 @@ When this succeeds, you should see a message such as:
 ```ZenFS file system created. Free space: 3968745 MB```
 Otherwise, assume that it has failed.
 
-Now benchmarks can be run on ZenFS. For some good examples go to https://github.com/westerndigitalcorporation/zenfs/tree/master/tests.
-What is immediately noticeable is that using ZenFS requires different db_bench commands. In particular you should modify the `fs_uri` to point to the ZenFS filesystem with the arg `-fs_uri=zenfs://dev:$dev` with dev the device name. Then it should already work, but it is not optimal. In addition, we should set the target filesize to equal approximately the size of a zone. This size should then be used in the arg: `--target_file_size_base`.  
+Now benchmarks can be run on ZenFS. For some good examples go to https://github.com/westerndigitalcorporation/zenfs/tree/master/tests. In particular look at `get_good_db_bench_params_for_zenfs.sh`. What is immediately noticeable is that using ZenFS requires different db_bench commands. You should modify the `fs_uri` to point to the ZenFS filesystem with the arg `-fs_uri=zenfs://dev:$dev` with dev the device name. Then it should already work, but it is not optimal. In addition, we should set the target filesize to equal approximately the size of a zone. This size should then be used in the arg: `--target_file_size_base`.  The write buffersize, set with `--write_buffer_size`, should also approximate this size.
 
 # Examples
 ## First use-case for `Perf` and `FlameGraph`: RocksDB is slowing down after writing 500GB of key-value pairs.
