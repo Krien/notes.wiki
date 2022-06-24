@@ -168,6 +168,7 @@ db_bench allows testing various configurations. A few that I use:
 ## Benchmarking RocksDB with ZenFS
 ZenFS is an alternative file system that can only be used within RocksDB. It is essentially a domain-specific filesystem. Further on, it only works with ZNS SSDs. However, as of July 2022 this is the state of the art for RocksDB on such devices. It is therefore tempting to compare against ZenFS when benchmarking on ZNS SSDs.
 
+### Installing ZenFS
 Using ZenFS does require some extra installations. It must be used as a plugin for RocksDB, which also requires rebuilding RocksDB yourself. So it is not possible to use RocksDB from a package repository! At https://github.com/westerndigitalcorporation/zenfs, it is explained how you can setup ZenFS. Nevertheless, as is always the case with rebuilding from source, things can go wrong. As far as I am aware WD (the company behind ZenFS) has no direct influence over the updates of RocksDB and the team that works on RocksDB has no direct influence over ZenFS. They are essentially separate projects. Therefore there might be versioning inconsistencies. Whenever working with ZenFS always verify that the both versions are compatible and if you benchmark, make sure that you are using a combination that is "optimal". Preferably pin a commit, use this commit in your benchmarks and report the commit SHA in your experiment details. 
 
 Below I highlight some issues that I came across when using ZenFS. 
@@ -205,6 +206,7 @@ Before the `foreach(plugin ${PLUGINS})` add `set(PLUGIN_HEADER_DIR "")` and in t
 5. Deinstall that project.
 6. Remove the CMakeCache of your own project and rebuild the project with the ZenFS plugin enabled. Now copy the location of the earlier generated .pc file to your PKGCONFIG path and create the ZenFS filesystem as usual. In this scenario, you will use all the configs that you use within CMake, BUT you will create the filesystem with a fallback method.
 
+### ZenFS benchmarking
 Then after ZenFS is up and running. We should be able to do benchmarking. First pick an appropriate ZNS SSD and use its name. Pick the name in `/dev/<name>` as ZenFS automatically uses `/dev/`. Then do the following to setup ZenFS:
 ```sh
 # In all lines <dev> is the devicename
@@ -218,6 +220,13 @@ When this succeeds, you should see a message such as:
 Otherwise, assume that it has failed.
 
 Now benchmarks can be run on ZenFS. For some good examples go to https://github.com/westerndigitalcorporation/zenfs/tree/master/tests. In particular look at `get_good_db_bench_params_for_zenfs.sh`. What is immediately noticeable is that using ZenFS requires different db_bench commands. You should modify the `fs_uri` to point to the ZenFS filesystem with the arg `-fs_uri=zenfs://dev:$dev` with dev the device name. Then it should already work, but it is not optimal. In addition, we should set the target filesize to equal approximately the size of a zone. This size should then be used in the arg: `--target_file_size_base`.  The write buffersize, set with `--write_buffer_size`, should also approximate this size.
+
+### Remove ZenFS filesystem from a device
+This is very easy as the ZenFS filesystem is never mounted. It runs in user space. 
+So you do not have to do anything. If however, you want the ZNS SSD to go to a clean state, reset all zones with:
+```sh
+nvme zns reset-zone /dev/$dev -a
+```
 
 # Examples
 ## First use-case for `Perf` and `FlameGraph`: RocksDB is slowing down after writing 500GB of key-value pairs.
