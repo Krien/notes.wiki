@@ -165,8 +165,41 @@ db_bench allows testing various configurations. A few that I use:
 * threads: dependent on the benchmark. Generally means the client threads. For example for write benchmarks, it refers to concurrent client writes. 
 * use_existing_db: if set will use an already existing db. Some benchmarks require an existing db, others requires a new db. This parameter is good to set if multiple benchmarks will be run in series and they should continue on a dirty state.
 
-## Benchmarking ZenFS
-If you get errors to `undefined reference to google:FlagRegisterer::Flag...`, something probably went wrong with your gflags installation (you should already have a gflags installed as otherwise RocksDB would not compile). A good guide to solve this issue is https://github.com/gflags/gflags/issues/203 the answer by EricOops is a life saver. However, do not forget to first purge the current gflags installations just to be sure.
+## Benchmarking RocksDB with ZenFS
+ZenFS is an alternative file system that can only be used within RocksDB. It is essentially a domain-specific filesystem. Further on, it only works with ZNS SSDs. However, as of July 2022 this is the state of the art for RocksDB on such devices. It is therefore tempting to compare against ZenFS when benchmarking on ZNS SSDs.
+
+Using ZenFS does require some extra installations. It must be used as a plugin for RocksDB, which also requires rebuilding RocksDB yourself. So it is not possible to use RocksDB from a package repository! At https://github.com/westerndigitalcorporation/zenfs, it is explained how you can setup ZenFS. Nevertheless, as is always the case with rebuilding from source, things can go wrong. As far as I am aware WD (the company behind ZenFS) has no direct influence over the updates of RocksDB and the team that works on RocksDB has no direct influence over ZenFS. They are essentially separate projects. Therefore there might be versioning inconsistencies. Whenever working with ZenFS always verify that the both versions are compatible and if you benchmark, make sure that you are using a combination that is "optimal". Preferably pin a commit, use this commit in your benchmarks and report the commit SHA in your experiment details. 
+
+Below I highlight some issues that I came across when using ZenFS. If you get errors to `undefined reference to google:FlagRegisterer::Flag...`, something probably went wrong with your gflags installation (you should already have a gflags installed as otherwise RocksDB would not compile). A good guide to solve this issue is https://github.com/gflags/gflags/issues/203 the answer by EricOops is a life saver. EricOops recommends building and installing `gflags` and `glog` manually, which are a ZenFS dependency. However, do not forget to first purge the current gflags installations just to be sure.
+
+Another issue has to do with the built system of ZenFS. ZenFS makes use of the plugin functionality of RocksDB. RocksDB supports plugins in both UNIX Makefiles and CMake, but there functionality differs significantly. For example the CMake plugins do not support custom scripts and do not install plugin header files on an install. Further on, if installing using the Makefile, package-config files will be created as well, while they are not when using CMake. ZenFS relies on all of these functionalities. This means that if you altered RocksDB and only use the CMakeList you have a problem. If possible only use the Makefile.
+
+Else, consider if it is possible to benchmark RocksDB with another installation. 
+One that use the same version, but without your changes.
+
+If you need the changes, there is a hack to circumvent the issue, but it is not advisable. Generally it might break, but it is a good way to debug your system. Do NOT do this for benchmarking. In that case just use the Makefile.
+1. Go to the zenfs directory and call `./generate-version.sh`. This would ordinarily be called from the Makefile, which we will not use.
+2. Create a CMakeLists.txt in this directory. We are going to create a CMake plugin for ZenFS. Use something like (depending on the ZenFS version). Try to mimick ZenFS' Makefile:
+```cmake
+cmake_minimum_required(VERSION 3.4)
+
+set(zenfs_SOURCES "fs/fs_zenfs.cc" "fs/zbd_zenfs.cc" "fs/io_zenfs.cc" PARENT_SCOPE)
+set(zenfs_HEADER_DIR "fs" PARENT_SCOPE)
+set(zenfs_CMAKE_EXE_LINKER_FLAGS "-u zenfs_filesystem_reg" PARENT_SCOPE)
+set(zenfs_LIBS "zbd" PARENT_SCOPE)
+```
+3. Go to the RocksDB directory. Alter the CMakeList to support plugin headers being copied as well:
+Before the `foreach(plugin ${PLUGINS})` add `set(PLUGIN_HEADER_DIR "")` and in the loop add `list(APPEND PLUGIN_HEADER_DIR "plugin/${plugin}/${${plugin}_HEADER_DIR}")`. Then in the `install` section (such as at ` install(TARGETS ${ROCKSDB_STATIC_LIB}` add:
+```cmake
+  foreach(header_dir ${PLUGIN_HEADER_DIR})
+    install(DIRECTORY ${header_dir} COMPONENT devel DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/rocksdb/plugin/zenfs")
+  endforeach()
+```
+4. Create a copy of the project, but without your changes. Built and install it with the Makefile and copy the .pc file to a secure installation.
+5. Deinstall the project.
+6. Remove the CMakeCache of your own project and rebuild the project with the ZenFS plugin enabled. Now copy the .pc file to your PKGCONFIG path and create the ZenFS filesystem as usual. 
+
+
 
 # Examples
 ## First use-case for `Perf` and `FlameGraph`: RocksDB is slowing down after writing 500GB of key-value pairs.
