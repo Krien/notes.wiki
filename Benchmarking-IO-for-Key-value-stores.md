@@ -165,6 +165,9 @@ db_bench allows testing various configurations. A few that I use:
 * threads: dependent on the benchmark. Generally means the client threads. For example for write benchmarks, it refers to concurrent client writes. 
 * use_existing_db: if set will use an already existing db. Some benchmarks require an existing db, others requires a new db. This parameter is good to set if multiple benchmarks will be run in series and they should continue on a dirty state.
 
+## Benchmarking ZenFS
+If you get errors to `undefined reference to google:FlagRegisterer::Flag...`, something probably went wrong with your gflags installation (you should already have a gflags installed as otherwise RocksDB would not compile). A good guide to solve this issue is https://github.com/gflags/gflags/issues/203 the answer by EricOops is a life saver. However, do not forget to first purge the current gflags installations just to be sure.
+
 # Examples
 ## First use-case for `Perf` and `FlameGraph`: RocksDB is slowing down after writing 500GB of key-value pairs.
 Recently I wanted to test the performance of the filesystem F2FS for key-value stores for large I/O on ZNS SSDs (https://zonedstorage.io/docs/introduction/zns for more on ZNS). In particular I wanted to use Metas key-value store, RocksDB (https://github.com/facebook/rocksdb), with its custom benchmarking tool, "db_bench". 
