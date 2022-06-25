@@ -77,6 +77,7 @@ Some interesting options for the device itself to set are:
 * -mdts: mdts of the SSD
 * -zasl: zasl of the SSD
 * -max_ioqpairs: maximum amount of IO qpairs that can be active (parallelism)
+
 Some interesting parameters to set for the namespace:
 * -logical_block_size: block size as can be used on the device
 * -physical_block_size: the actual block size used in the device
