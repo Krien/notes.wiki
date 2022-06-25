@@ -55,7 +55,6 @@ Typically you want to make use of images when using QEMU. QEMU can uses qcow fil
 When you want to use additional devices, there exist a few different approaches.
 
 To use emulated device (such as created with qemu-img), the commands differ. What the "image" exactly is, depends on the command used.
-
 To use the image as an NVMe device use:
 ```sh
 -drive file="$dev",id=nvme-device,format=raw,if=none #With $dev the name of the .img file
@@ -65,7 +64,6 @@ Additionally it is possible to set various NVMe specific arguments, separated by
 ```sh
 -device "nvme,drive=nvme-device,serial=nvme-dev,physical_block_size=4096,logical_block_size=4096"
 ```
-
 To use a ZNS device use:
 ```sh
 -drive file="$dev",id=zns-device,format=raw,if=none #With $dev the name of the .img file
@@ -85,3 +83,23 @@ Some interesting parameters to set for the namespace:
 * -zoned.zone_capacity: zone capacity in bytes, such as `2M`. ALWAYS set less than zone_size
 * -zoned.max_open: maximum number of zones that can be open
 * -zoned.max_active: maximum number of zones that can be active
+
+It is also possible to use real devices with QEMU passthrough.
+To do this, do in order (on the host):
+```sh
+trid=`ls -l /sys/block/$dev/device/device | awk '{split($11,dev,"/"); print dev[4]}'` # With dev the device to passthrough
+# If the above does not work, which it might, do simply and copy the string at the end, the numeric part that is.
+# and put it in the variable trid
+ls -l /sys/block/$dev/device/device 
+# Now we will unbind the device
+echo $trid > /sys/bus/pci/drivers/nvme/unbind # might need to use `| sudo tee` or run as root with `sudo -i`.
+modprobe vfio-pci
+lspci -n -s $trid
+# ^ This should return two numbers at the end, separated by a ":" such as xxxx:yyyy
+# Rebind to vfio
+echo <xxxx> <yyyy> > /sys/bus/pci/drivers/vfio-pci/new_id # With xxxx and yyyy the numbers just retrieved
+```
+Now we can use it in QEMU with the extra parameter:
+```ssh
+-device vfio-pc,host=$trid
+```
