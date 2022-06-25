@@ -23,10 +23,12 @@ Setting up a VM in QEMU is not hard, but there are a lot of parameters and funct
 
 ## Running the VM
 When running the VM, you should run `qemu-system-<arch>` with <arch> corresponding with the arch of the device running QEMU. Depending on the privileges and functionalities used, you might need root privileges...
+For a full example, see for example my personal QEMU config that I used for testing ZNS, https://github.com/Krien/ZNS_personal_Qemu_config.
 Some interesting generic parameters (that I regularly set):
 * --name <name>
 * -enable-kvm: gives this VM KVM capabilities. This is necessary to do, even when you built QEMU with KVM capabilities! 
-* -cpu [CPU,...]: allows setting the CPU type including CPUID flags. For optimal performance set this to `host`, which will copy all CPUID flags and CPU configurations from the host. Otherwise combine the type with some extra flags such as: `qemu64,+ssse3,-sse4`. `+` adds a flag and `-` removes a flag. To see what flags are available on the host and on the VM do : `cat /proc/cpuinfo | grep flags` on both of them and compare them.
+* -cpu [CPU,...]: allows setting the CPU model (yes really) including CPUID flags. For optimal performance set this to `host`, which will copy all CPUID flags and CPU configurations from the host. WARNING, if not using host, be sure to use all flags required by the CPU used (such as Meltdown mitigations)! If not done safely, remember what can happen if your VM is compromised and a bug is found leaking out of the VM...
+In this case you for example combine the type with some extra flags such as: `qemu64,+ssse3,-sse4`. `+` adds a flag and `-` removes a flag. To see what flags are available on the host and on the VM do : `cat /proc/cpuinfo | grep flags` on both of them and compare them. This can also be done to debug if `host` works correctly for your machine. See https://qemu.readthedocs.io/en/latest/system/i386/cpu.html for a more comprehensive guide. 
 * -smp
 * -m
 For more info on an arg and all options, set the parameter of the arg to help, such as `-cpu help`. 
