@@ -85,8 +85,17 @@ Some interesting parameters to set for the namespace:
 * -zoned.max_open: maximum number of zones that can be open
 * -zoned.max_active: maximum number of zones that can be active
 
+#### Paravirtualisation
+It is possible to use paravirtualisation.
+This shares the device with the host. This allows you to for example use partitions as they are made on the host (partitions are an OS concept, which would make virtualisation otherwise next to impossible). This CAN give a performance overhead and is therefore not preferred.
+Paravirtualisation can for example be done with:
+```sh
+-drive file=/dev/$dev,id=para-device,if=virtio,format=raw # Replace dev with the device to use, such as a partitition.
+```
+
 #### Passthrough
-It is also possible to use real devices with QEMU passthrough.
+It is also possible to use real devices with QEMU passthrough. This gives a real device to the VM to use and makes the device not usable on 
+the host anymore. So be careful!
 To do this, do in order (on the host):
 ```sh
 trid=`ls -l /sys/block/$dev/device/device | awk '{split($11,dev,"/"); print dev[4]}'` # With dev the device to passthrough
