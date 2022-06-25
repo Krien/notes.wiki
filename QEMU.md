@@ -21,6 +21,14 @@ Some parameters that are interesting:
 # Setting up VMs
 Setting up a VM in QEMU is not hard, but there are a lot of parameters and functionalities to remember! Some guidelines are useful.
 
+## Creating images
+Qemu makes it easy to create emulated devices, such as hard disks and SSDs.
+For this use the command `qemu-img` with the necessary arguments. A raw disk device of 32 MB can for example be created with:
+```sh
+qemu-img create -f raw NAME.img 32M
+```
+Then when running the VM, its logic can be defined. In this case NAME.img can for example be used as an NVMe SSD, but also as a ZNS SSD.
+
 ## Running the VM
 When running the VM, you should run `qemu-system-<arch>` with <arch> corresponding with the arch of the device running QEMU. Depending on the privileges and functionalities used, you might need root privileges...
 For a full example, see for example my personal QEMU config that I used for testing ZNS, https://github.com/Krien/ZNS_personal_Qemu_config.
@@ -43,4 +51,4 @@ See https://qemu.readthedocs.io/en/latest/system/i386/cpu.html for a more compre
 Something that is easy to overlook with QEMU, is the machine type. When using a tool look `virt-manager` this is visible by default, but it is not explicitly shown when only using the terminal (unless a specific request is made). It is generally advisable to always use a specific machine with `-machine ...` if the VM will have a long lifetime and you want to move the VM to a newer QEMU version. That is because QEMU can use multiple types and the default/available types might change depending on the installation process. This in turn is, as described in https://people.redhat.com/~cohuck/2022/01/05/qemu-machine-types.html, problematic when the VM needs to be migrated later on. As described there, note down the default machine used. When later migrating, explicitly use `-machine ...` with the default of the older variant. At the time of writing (June 2022), `q35` is the most novel machine type to use.
 
 ### Loading images
-Typically you want to make use of images when using QEMU. QEMU can uses qcow files for disk images. Such images can be used with the option `-hda <image>.qcow`, such as an Ubuntu image. 
+Typically you want to make use of images when using QEMU. QEMU can uses qcow files for its main disk images. Such images can be simply used with the option `-hda <image>.qcow`, such as an Ubuntu image. 
