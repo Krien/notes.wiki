@@ -54,6 +54,7 @@ Something that is easy to overlook with QEMU, is the machine type. When using a 
 Typically you want to make use of images when using QEMU. QEMU can uses qcow files for its main disk images. Such images can be simply used with the option `-hda <image>.qcow`, such as an Ubuntu image. 
 When you want to use additional devices, there exist a few different approaches.
 
+#### Emulated devices
 To use emulated device (such as created with qemu-img), the commands differ. What the "image" exactly is, depends on the command used.
 To use the image as an NVMe device use:
 ```sh
@@ -84,6 +85,7 @@ Some interesting parameters to set for the namespace:
 * -zoned.max_open: maximum number of zones that can be open
 * -zoned.max_active: maximum number of zones that can be active
 
+#### Passthrough
 It is also possible to use real devices with QEMU passthrough.
 To do this, do in order (on the host):
 ```sh
