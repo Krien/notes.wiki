@@ -24,11 +24,19 @@ Setting up a VM in QEMU is not hard, but there are a lot of parameters and funct
 ## Running the VM
 When running the VM, you should run `qemu-system-<arch>` with <arch> corresponding with the arch of the device running QEMU. Depending on the privileges and functionalities used, you might need root privileges...
 For a full example, see for example my personal QEMU config that I used for testing ZNS, https://github.com/Krien/ZNS_personal_Qemu_config.
-Some interesting generic parameters (that I regularly set):
-* --name <name>
-* -enable-kvm: gives this VM KVM capabilities. This is necessary to do, even when you built QEMU with KVM capabilities! 
-* -cpu [CPU,...]: allows setting the CPU model (yes really) including CPUID flags. For optimal performance set this to `host`, which will copy all CPUID flags and CPU configurations from the host. WARNING, if not using host, be sure to use all flags required by the CPU used (such as Meltdown mitigations)! If not done safely, remember what can happen if your VM is compromised and a bug is found leaking out of the VM...
-In this case you for example combine the type with some extra flags such as: `qemu64,+ssse3,-sse4`. `+` adds a flag and `-` removes a flag. To see what flags are available on the host and on the VM do : `cat /proc/cpuinfo | grep flags` on both of them and compare them. This can also be done to debug if `host` works correctly for your machine. See https://qemu.readthedocs.io/en/latest/system/i386/cpu.html for a more comprehensive guide. 
-* -smp
-* -m
-For more info on an arg and all options, set the parameter of the arg to help, such as `-cpu help`. 
+The Gentoo wiki also has a nice explanation at https://wiki.gentoo.org/wiki/QEMU/Options.
+
+### Architecture options
+For info on an arg and its options, set the parameter of the arg to help, such as for the arg `cpu`, `-cpu help`. 
+
+Some interesting architecture parameters (that I regularly set):
+* -name <name>: sets the name of the VM. When running multiple VMs this is handy. When using VNC (which you want when not using a GUI), it will display the name, it will also be visible as the top process in Linux. Allowing differentiating between the VMs on the host. 
+* -enable-kvm: gives this VM KVM capabilities. This is necessary to do when you want to use KVM, even when you built QEMU with KVM capabilities! 
+* -cpu [CPU,...]: allows setting the CPU model (yes really if they are compatible) including CPUID flags. For optimal performance set this to `host`, which will copy all CPUID flags and CPU configurations from the host. WARNING, if not using host, be sure to use all flags required by the CPU used (such as Meltdown mitigations)! If not done safely, remember what can happen if your VM is compromised and a bug is found leaking out of the VM...
+In this case you for example combine the type with some extra flags such as: `qemu64,+ssse3,-sse4`. `+` adds a flag and `-` removes a flag. To see what flags are available on the host and on the VM do : `cat /proc/cpuinfo | grep flags` on both of them and compare them. This can also be done to debug if `host` works correctly for your machine. 
+If NOT setting a CPU, default x86 CPU models will be used such as qemu64. This might not be safe and is therefore not recommended...
+See https://qemu.readthedocs.io/en/latest/system/i386/cpu.html for a more comprehensive guide on the cpu parameter. 
+* -smp <CORES>: simulates a SMP system. Generally used to set the number of CPU cores that are available to the VM. such as `-smp 4`. When you want to use all cores do `-smp $(nproc)`. It also supports more advanced options such as setting the number of sockets, cores and threads [QEMU invocation](https://qemu.readthedocs.io/en/latest/system/invocation.html).  
+* -m <MEM>: set to memory that should be available to the VM. Such as `-m 64GB`. 
+
+Something that is easy to overlook with QEMU, is the machine type. When using a tool look `virt-manager` this is visible by default, but it is not explicitly shown when only using the terminal (unless a specific request is made). It is generally advisable to always use a specific machine with `-machine ...` if the VM will have a long lifetime and you want to move the VM to a newer QEMU version. That is because QEMU can use multiple types and the default/available types might change depending on the installation. This in turn is, as described in https://people.redhat.com/~cohuck/2022/01/05/qemu-machine-types.html, problematic when the VM needs to be migrated later on. As described there, note down the default machine used. When later migrating, explicitly use `-machine ...` with the default of the older variant.
