@@ -59,3 +59,7 @@ To use the image as an NVMe device use
 -drive file="$dev",id=nvme-device,format=raw,if=none #With $dev the name of the .img file
 -device "nvme,drive=nvme-device,serial=nvme-dev" # The id should match with the drive id
 ```
+Additionally it is possible to set various NVMe specific arguments, separated by ",", such as the page sizes:
+```sh
+-device "nvme,drive=nvme-device,serial=nvme-dev,physical_block_size=4096,logical_block_size=4096"
+```
