@@ -74,13 +74,13 @@ To use a ZNS device use:
 ```
 Both the device and the namespace device have a unique set of options.
 Some interesting options for the device itself to set are:
-* mdts: mdts of the SSD
-* zasl: zasl of the SSD
-* max_ioqpairs: maximum amount of IO qpairs that can be active (parallelism)
+* -mdts: mdts of the SSD
+* -zasl: zasl of the SSD
+* -max_ioqpairs: maximum amount of IO qpairs that can be active (parallelism)
 Some interesting parameters to set for the namespace:
-*logical_block_size: block size as can be used on the device
-*physical_block_size: the actual block size used in the device
-*zoned.zone_size: zone size in bytes, such as `4M`
-*zoned.zone_capacity: zone capacity in bytes, such as `2M`. ALWAYS set less than zone_size
-*zoned.max_open: maximum number of zones that can be open
-*zoned.max_active: maximum number of zones that can be active
+* -logical_block_size: block size as can be used on the device
+* -physical_block_size: the actual block size used in the device
+* -zoned.zone_size: zone size in bytes, such as `4M`
+* -zoned.zone_capacity: zone capacity in bytes, such as `2M`. ALWAYS set less than zone_size
+* -zoned.max_open: maximum number of zones that can be open
+* -zoned.max_active: maximum number of zones that can be active
