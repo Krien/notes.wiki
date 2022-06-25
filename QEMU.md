@@ -1,4 +1,5 @@
 I use this page to make notes on various findings on using VMs with QEMU.
+https://www.qemu.org/docs/master/about/index.html is the best source on QEMU as far as I am aware.
 
 # Installing QEMU
 It is a good idea to built QEMU manually from the Github repository itself. This makes it easier to decide on what features you want/need, where you want to install QEMU (especially if you want to use multiple versions) and what version to use. Follow https://www.qemu.org/download/ to get a valid default QEMU installation.
@@ -16,3 +17,16 @@ Some parameters that are interesting:
 * --enable-linux-aio: enables the Linux AIO functionality [AIO](https://github.com/littledan/linux-aio). Please do enable, when testing storage tech.
 * --enable-trace-backends=<backends> : sets the backends to use for tracing in QEMU (see [Tracing](https://qemu.readthedocs.io/en/latest/devel/tracing.html) for what backends you might want to use).
 * --disable-werror: Disables Werror during compilation. Might be necessary depending on the QEMU version and the compiler/compiler version used. 
+
+# Setting up VMs
+Setting up a VM in QEMU is not hard, but there are a lot of parameters and functionalities to remember! Some guidelines are useful.
+
+## Running the VM
+When running the VM, you should run `qemu-system-<arch>` with <arch> corresponding with the arch of the device running QEMU. Depending on the privileges and functionalities used, you might need root privileges...
+Some interesting generic parameters (that I regularly set):
+* --name <name>
+* -enable-kvm: gives this VM KVM capabilities. This is necessary to do, even when you built QEMU with KVM capabilities! 
+* -cpu [CPU,...]: allows setting the CPU type including CPUID flags. For optimal performance set this to `host`, which will copy all CPUID flags and CPU configurations from the host. Otherwise combine the type with some extra flags such as: `qemu64,+ssse3,-sse4`. `+` adds a flag and `-` removes a flag. To see what flags are available on the host and on the VM do : `cat /proc/cpuinfo | grep flags` on both of them and compare them.
+* -smp
+* -m
+For more info on an arg and all options, set the parameter of the arg to help, such as `-cpu help`. 
