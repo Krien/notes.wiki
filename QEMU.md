@@ -52,3 +52,10 @@ Something that is easy to overlook with QEMU, is the machine type. When using a 
 
 ### Loading images and (emulated) devices
 Typically you want to make use of images when using QEMU. QEMU can uses qcow files for its main disk images. Such images can be simply used with the option `-hda <image>.qcow`, such as an Ubuntu image. 
+When you want to use additional devices, there exist a few different approaches.
+To use emulated device (such as created with qemu-img), the commands differ. What the "image" exactly is, depends on the command used.
+To use the image as an NVMe device use
+```sh
+-drive file="$dev",id=nvme-device,format=raw,if=none #With $dev the name of the .img file
+-device "nvme,drive=nvme-device,serial=nvme-dev" # The id should match with the drive id
+```
