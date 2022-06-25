@@ -53,8 +53,10 @@ Something that is easy to overlook with QEMU, is the machine type. When using a 
 ### Loading images and (emulated) devices
 Typically you want to make use of images when using QEMU. QEMU can uses qcow files for its main disk images. Such images can be simply used with the option `-hda <image>.qcow`, such as an Ubuntu image. 
 When you want to use additional devices, there exist a few different approaches.
+
 To use emulated device (such as created with qemu-img), the commands differ. What the "image" exactly is, depends on the command used.
-To use the image as an NVMe device use
+
+To use the image as an NVMe device use:
 ```sh
 -drive file="$dev",id=nvme-device,format=raw,if=none #With $dev the name of the .img file
 -device "nvme,drive=nvme-device,serial=nvme-dev" # The id should match with the drive id
@@ -63,3 +65,22 @@ Additionally it is possible to set various NVMe specific arguments, separated by
 ```sh
 -device "nvme,drive=nvme-device,serial=nvme-dev,physical_block_size=4096,logical_block_size=4096"
 ```
+
+To use a ZNS device use:
+```sh
+-drive file="$dev",id=zns-device,format=raw,if=none #With $dev the name of the .img file
+-device "nvme,serial=zns-dev,id=nvme1,uuid=5e40ec5f-eeb6-4317-bc5e-c919796a5f79,zoned=true
+-device "nvme-ns,drive=zns-device,bus=nvme1,nsid=1" # One for each namespace the device should have
+```
+Both the device and the namespace device have a unique set of options.
+Some interesting options for the device itself to set are:
+* mdts: mdts of the SSD
+* zasl: zasl of the SSD
+* max_ioqpairs: maximum amount of IO qpairs that can be active (parallelism)
+Some interesting parameters to set for the namespace:
+*logical_block_size: block size as can be used on the device
+*physical_block_size: the actual block size used in the device
+*zoned.zone_size: zone size in bytes, such as `4M`
+*zoned.zone_capacity: zone capacity in bytes, such as `2M`. ALWAYS set less than zone_size
+*zoned.max_open: maximum number of zones that can be open
+*zoned.max_active: maximum number of zones that can be active
