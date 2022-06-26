@@ -100,15 +100,25 @@ To do this, do in order (on the host):
 ```sh
 trid=`ls -l /sys/block/$dev/device/device | awk '{split($11,dev,"/"); print dev[4]}'` # With dev the device to passthrough
 # If the above does not work, which it might, do simply and copy the string at the end, the numeric part that is.
-# and put it in the variable trid
+# and put it in the variable trid. This variable is important to remember.
 ls -l /sys/block/$dev/device/device 
 # Now we will unbind the device
 echo $trid > /sys/bus/pci/drivers/nvme/unbind # might need to use `| sudo tee` or run as root with `sudo -i`.
+```
+
+The following step depends on the state of the machine.
+If since the startup, you have already binded this device to vfio-pci you will need a different command.
+If not, do:
+```sh
 modprobe vfio-pci
 lspci -n -s $trid
 # ^ This should return two numbers at the end, separated by a ":" such as xxxx:yyyy. Those are the vendor id and device id
 # Rebind to vfio
 echo <xxxx> <yyyy> > /sys/bus/pci/drivers/vfio-pci/new_id # With xxxx and yyyy the numbers just retrieved
+```
+However, if you had binded at some point in time. Do (as the device is already known):
+```sh
+echo $trid > /sys/bus/pci/drivers/vfio-pci/bind 
 ```
 Now we can use it in QEMU with the extra parameter:
 ```ssh
