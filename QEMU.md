@@ -106,7 +106,7 @@ ls -l /sys/block/$dev/device/device
 echo $trid > /sys/bus/pci/drivers/nvme/unbind # might need to use `| sudo tee` or run as root with `sudo -i`.
 modprobe vfio-pci
 lspci -n -s $trid
-# ^ This should return two numbers at the end, separated by a ":" such as xxxx:yyyy
+# ^ This should return two numbers at the end, separated by a ":" such as xxxx:yyyy. Those are the vendor id and device id
 # Rebind to vfio
 echo <xxxx> <yyyy> > /sys/bus/pci/drivers/vfio-pci/new_id # With xxxx and yyyy the numbers just retrieved
 ```
