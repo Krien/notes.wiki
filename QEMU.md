@@ -114,3 +114,8 @@ Now we can use it in QEMU with the extra parameter:
 ```ssh
 -device vfio-pc,host=$trid
 ```
+When the device needs to be used on the host again, we can do:
+```sh
+echo $trid > /sys/bus/pci/drivers/vfio-pci/unbind # Unbind from vfio. 
+echo $trid > /sys/bus/pci/drivers/nvme/bind       # Rebind 
+```
