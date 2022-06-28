@@ -129,3 +129,52 @@ When the device needs to be used on the host again, we can do:
 echo $trid > /sys/bus/pci/drivers/vfio-pci/unbind # Unbind from vfio. 
 echo $trid > /sys/bus/pci/drivers/nvme/bind       # Rebind 
 ```
+## Dealing with NUMA
+Some computers come with NUMA, this complicates the setup and is something you need to be aware of when using NUMA. Especially when using benchmarks. You do not want excessive communication between NUMA nodes. Therefore, it is beneficial/advisable to just run your QEMU on just one NUMA node.
+First check if you even have NUMA:
+```sh
+lscpu | grep NUMA
+```
+THen do an investigation of hardware to get the NUMA configuration:
+```sh
+numactl -H
+```
+If using passthrough hardware it is important to make sure that the node you use for your VM and the hardware match.
+For SSDs verify the node with:
+```sh
+cat /sys/class/nvme/$dev/numa_node 		# With dev the device you want to use
+cat /sys/bus/pci/devices/$id/numa_node	        # Should even work when bound to vfio, provided you know the PCI_ID
+```
+Generally if the device (for NVMe SSDs default) uses MSIX_IRQ instead of legacy IRQ, this might be done correctly automatically.
+Else also ensure that the interrupts of the device are on the same NUMA node. Can be tested as follows:
+```sh
+cat /sys/class/nvme/$dev/device/irq 		# Get legacy IRQ associated with device. Might not be useful as it is legacy!
+ls /sys/class/nvme/$dev/device/msi_irqs 	# Get msix IRQs. This is probably what you need, since kernel version v4.8 https://github.com/torvalds/linux/commit/90c9712fbb388077b5e53069cae43f1acbb0102a.
+
+# or
+
+lscpu                  # Note down to what NUMA node a CPU is assigned (this is needed to associate an interrupt to a NUMA node)
+cat /proc/interrupts   # Since you already know to what NUMA a CPU is assigned, you already know the interrupt mapping.
+```
+This should show what CPU currently is handling the IRQs (we know what CPU is assigned to what node with `numactl -H`). Ideally this should be equal to the affinity of CPUs on the node we will use. However, for more information we also want the affinity list of the irq.
+To get the affinity of the irq, do the following:
+```sh
+cat /proc/irq/$num/smp_affinity_list		# We want this to be the same as the NUMA nodes we will use on the VM
+```
+If they are not on the same NUMA node, we might have a problem. Generally, it is the case that the interrupts are assigned to the lower CPUs such as CPU0. If MSI_X is used (which we want for fast devices), we have a problem if we do need to set the affinity, see https://serverfault.com/questions/1052448/how-can-i-override-irq-affinity-for-nvme-devices.
+In the case that I tested, affinity was properly set, but as MSI_X was used I could not test the alternative. Technically, MSI_X can be turned of, but this has signifcant drawbacks... It might therefore, not be a fair comparison. This post clarifies (answer by Simon Richter), that it should perform optimal when using passthrough by default. 
+
+Then once we know the NUMA node, we can run:
+```sh
+numactl -C $cpus -N $num -m $num qemu-system-<arch>... # cpus, are the cpus we want to use (if we want to use less than one NUMA node), num is the NUMA node number used for the storage
+```
+If using less than one NUMA, beware of interrupts still existing on other CPUS with passhtrough, even when setting -C! numactl mainly focuses on the qemu instance, not the device!
+
+During runtime, we can debug if mainly one node is used with:
+```sh
+numastat -c qemu-system-<arch>
+```
+We can also test that the device is still assigned to the same NUMA node when the VM uses passthrough with:
+```sh
+cat /proc/interrupts | grep vfio
+```
