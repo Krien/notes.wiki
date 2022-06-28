@@ -141,6 +141,16 @@ cmake -DCMAKE_BUILD_TYPE=Release ..
 make -j db_bench
 ```
 
+### Improve histogram to show more information
+db_bench has an option known as `--histogram`. This option is great for general analysis, but misses a lot of information. For example, when creating a box plot you also want the P25, which is not available by default. It is also hard to measure tail latency, as P99.99 is not enough. This can (at the moment) be altered as follows:
+```
+cd rocksdb
+vi ./monitoring/histogram.cc
+# navigate with a search function to a line containing "99."
+# add the percentiles you need. E.g. "P25 %.2f" at the beginning and add Percentile(25) as first argument
+make -j db_bench
+```
+
 ## Interesting workloads
 db_bench comes with a lot of different benchmarks. It is possible to do multiple, by using "," in the argument. For example benchmarks="fillseq,fillrandom". Some benchmarks that I find interesting to test the underlying storage:
 * fillseq: fills key-value pairs in sequential order. Ideal to test a key-value store in alpha stage and to test random vs non-random I/O.
