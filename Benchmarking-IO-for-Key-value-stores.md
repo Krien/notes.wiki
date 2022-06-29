@@ -12,6 +12,7 @@ If you do not have access to a live image or are running it without a VM, your d
 * ftrace (https://www.kernel.org/doc/html/latest/trace/ftrace.html)
 * blktrace (https://linux.die.net/man/8/blktrace)
 * bcc (https://github.com/iovisor/bcc)
+* bpftrace (https://github.com/iovisor/bpftrace)
 * nvme-cli, smart-montools, blkzone or another tool to get raw statistics from NVMe devices
 
 # Installing and using the benchmarking tools
@@ -128,6 +129,52 @@ An easy way to get the actions issued between an I/O heavy application is to log
 sudo nvme smart-log -o json "/dev/<nvmedev>" # with <nvmedev> the device name
 ```
 The simply process with a tool like `jq` or `awk` to get the appropriate field.
+
+## Setting up bcc,bpftools,bpftrace
+Setting up bpftrace is a daunting task when working with a custom kernel. Bpftrace has a lot of dependencies on which they seem to have no control (in 2022 at least).  If you want all functionalities, you especially have a problem... Since this automatically contains some other tools, we do not have to install the other tools as well.
+
+First make sure that you have all of your Linux headers installed...
+On Ubuntu, the headers are generally in `/usr/src/include/linux-<version>/`, but your millage may very.
+Installing the headers if they miss can be done with:
+```sh
+sudo apt-get install linux-headers-$(uname -r)
+```
+This might not work or even worse, install older headers!??
+For my custom kernel setup, where I got the kernel from Canonical, I had to install the headers from there and then do:
+```sh
+dpkg -i <headernames>.deb
+dpkg -i <headernames>-generic.deb
+```
+However, if your kernel and your version of Ubuntu do not match, you might miss dependencies.
+In that case you need to build each of those dependencies or live dangerously and add newer Ubuntu versions to your `/etc/apt/sources`.
+For example, on Focal you do not have the most modern `libc6` and you do not have `libssl3`. Fix by adding `Jimmy` to your sources...
+
+Then first we want to have access to BPF tools. First check if they are already installed with `bpftool --version`. If this does not work, it is time to build. This is analogous to how we install `perf` with the kernel source code. Navigate to the kernel source on your machine, but this time do:
+```sh
+sudo make -C tools/ bpf_install prefix=/usr/
+```
+This worked in my case. Again Linux warns if you miss dependencies. Check if all dependencies are green (libcap, ...) and not red.
+
+Then install libbpf: https://github.com/libbpf/libbpf.
+The install from this repo is confusing and installs to non-conventional paths.
+Instead follow part of the installation as done by Docker in `bpftrace`... (https://github.com/iovisor/bpftrace/blob/master/docker/build.sh)
+In general this should work:
+```sh
+git checkout v0.5
+cd src # No build directory?
+CC=gcc make -j
+PREFIX=/usr/local/ LIBDIR=/usr/local/lib make install install_uapi_headers
+```
+
+Then install bcc, but FIRST install its dependencies. In general follow https://github.com/iovisor/bcc/blob/master/INSTALL.md for Ubuntu.
+Do not apt install and do not follow installations from other distros. Further on, be sure to checkout to a stable version and not the head.
+In my case, `v0.24.0` worked.
+
+Only then can we start thinking about bpftrace... Try to follow https://github.com/iovisor/bpftrace/blob/master/INSTALL.md.
+When calling CMake there should only be "yes" and no "no" next to all `BPF`, `BTF` and `kernel` functions. If not, installations are set incorrectly. Install them and do `rm CMakeCache.txt` before reinstalling. Contrary to what we did for bcc, we now need the head as "stable" bpftrace breaks with "stable" libbpf and bcc. In my case commit: 766787a67f97fb4e9312ab38b9f4dc89001f0c51.  
+
+
+Then we can try bpftrace... Try to run https://github.com/iovisor/bpftrace/issues/1832. 
 
 # Benchmarking RocksDB
 RocksDB can be benchmarked with the help of db_bench. This is a tool made originally made by Google for LevelDB, but now altered for Meta's workload with RocksDB. As it closely matches the needs of Meta, it is a handy tool to use when you want to test a key-value store that is not production-ready yet or will not start with a large workload out of the box. For example if you intend to use RocksDB, there are quite a few different options to pick from, to see what works best db_bench can help significantly. 
