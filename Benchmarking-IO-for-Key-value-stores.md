@@ -289,7 +289,7 @@ F2FS supports ZNS SSDs out of the box, provided a recent version of F2FS is used
 
 ### Install F2FS
 When using F2FS with F2fS-tools in 2022 and using the default kernel, ZNS is not supported by default.
-In that case, F2FS needs to be built manually. In this case, we have to be careful. Do NOT use the version on github as it does not seem to be maintained, instead clone from git://git.kernel.org/pub/scm/linux/kernel/git/jaegeuk/f2fs-tools.git. Then it should be as simple as following the instructions from the repo.
+In that case, F2FS needs to be built manually. In this case, we have to be careful. Do NOT use the version on github as it does not seem to be maintained, instead clone from git://git.kernel.org/pub/scm/linux/kernel/git/jaegeuk/f2fs-tools.git. Then it should be as simple as following the instructions from the repo. One thing to be aware of is if you have all dependencies properly installed and set. During the configuration phase (`/configure.sh`) you should see a list of capabilities with "yes" or "no" next to it. If "blkzoned.capacity" is no, you can create a ZNS file system (at least the command completes without errors or warnings), but you can not actually use it... In this case, be sure you have a modern kernel, the headers are installed and the kernel is built with all of the required configs. In my case I had to also update a few libraries, such as BPF.
 
 ### Create the filesystem
 To create the filesystem on ZNS, Nick Tehrany has an excellent paper on how to use F2FS on ZNS at https://arxiv.org/abs/2206.01547. 
