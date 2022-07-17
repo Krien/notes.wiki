@@ -14,6 +14,7 @@ If you do not have access to a live image or are running it without a VM, your d
 * bcc (https://github.com/iovisor/bcc)
 * bpftrace (https://github.com/iovisor/bpftrace)
 * nvme-cli, smart-montools, blkzone or another tool to get raw statistics from NVMe devices
+* fio, for testing file I/O, but also for testing IO frameworks (libaio, SPDK, iouring, etc)
 
 # Installing and using the benchmarking tools
 ## Setting up `perf` on Ubuntu
@@ -173,8 +174,29 @@ In my case, `v0.24.0` worked.
 Only then can we start thinking about bpftrace... Try to follow https://github.com/iovisor/bpftrace/blob/master/INSTALL.md.
 When calling CMake there should only be "yes" and no "no" next to all `BPF`, `BTF` and `kernel` functions. If not, installations are set incorrectly. Install them and do `rm CMakeCache.txt` before reinstalling. Contrary to what we did for bcc, we now need the head as "stable" bpftrace breaks with "stable" libbpf and bcc. In my case commit: 766787a67f97fb4e9312ab38b9f4dc89001f0c51.  
 
-
 Then we can try bpftrace... Try to run https://github.com/iovisor/bpftrace/issues/1832. 
+
+## Setting up fio and fio for SPDK
+This one is painful.
+1. Clone SPDK RECURSIVELY (follow this guide [Setup SPDK](https://spdk.io/doc/getting_started.html))
+2. Be sure to setup all pkgdeps in the spdk repo not just a few
+3. Clone fio anywhere
+4. move to fio directory
+5. call `.configure` in the fio directory (not specified but abosutely necessary!)
+6. call `make -j $nprocs` in fio directory
+7. call `sudo make install` IF fio needs to be installed
+8. move to spdk directory again
+9. call `./configure --with-fio=<absolute path to earlier installed fio repo>` inside SPDK dir
+10. call `make -j` in SPDK dir
+11. when running fio with SPDK plugin only this worked for me...: `sudo LD_LIBRARY_PATH=<SPDK_DIR>/build/lib LD_PRELOAD=<SPDK_DIR>/build/fio/spdk_nvme fio`
+
+In order to use ZNS devices for SPDK do:
+1. Get NVMe trid: `trid=`ls -l /sys/block/$dev/device/device | awk '{split($11,dev,"/"); print dev[4]}'` 
+2. ONLY bind this trid (really why is the default binding all?): `PCI_ALLOWED=$trid <SPDK_DIR>/scripts/setup.sh`
+3. Move trid to dot seperated instead of colon... `triddot=$(echo $trid | sed 's/\:/./g')`  
+4. `sudo LD_LIBRARY_PATH=<SPDK_DIR>/build/lib LD_PRELOAD=<SPDK_DIR>/build/fio/spdk_nvme fio filename=trtype=PCIe traddr=$triddot ns=1 fio ioengine=spdk thread=1`
+^^ For this remember ns is 1-indexed for unexplained reasons in fio_spdk, not 0-indexed... probably add +1 to your nsid.
+^^ Also always use thread=1, SPDK does not work with multiple processes, requiring thread parallelism instead.
 
 # Benchmarking RocksDB
 RocksDB can be benchmarked with the help of db_bench. This is a tool made originally made by Google for LevelDB, but now altered for Meta's workload with RocksDB. As it closely matches the needs of Meta, it is a handy tool to use when you want to test a key-value store that is not production-ready yet or will not start with a large workload out of the box. For example if you intend to use RocksDB, there are quite a few different options to pick from, to see what works best db_bench can help significantly. 
